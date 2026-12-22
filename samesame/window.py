@@ -13,6 +13,7 @@ from .session import Session
 from .widgets import Pane, Photo, Tile, count, size
 
 _VIEW_SIDE = 2048  # cỡ ảnh tối đa nạp để hiển thị
+_DOUBLE_CLICK = 0.25  # giây
 _CACHE = 8  # số ảnh giữ thêm trong bộ nhớ ngoài các ảnh đang cần
 
 
@@ -51,7 +52,7 @@ class Window(Adw.ApplicationWindow):
         self._generation = 0  # tăng mỗi lần quét, để bỏ kết quả nền đã cũ
         self._threshold_timer = 0
         self._can_delete_marked = False
-        self._changed_at = 0.0  # lúc hàng nút đổi nghĩa gần nhất, để bỏ qua bấm đúp
+        self._changed_at = 0.0  # lúc sang nhóm mới gần nhất, để bỏ qua bấm đúp
         self._work = ThreadPoolExecutor(3)  # nạp ảnh
         self._trash_work = ThreadPoolExecutor(1)  # xóa và khôi phục, không phải chờ nạp ảnh
 
@@ -550,21 +551,19 @@ class Window(Adw.ApplicationWindow):
             self._restore(step)
 
     def _settled(self):
-        """False ngay sau khi hàng nút đổi nghĩa: cú bấm thứ hai của bấm đúp không được xóa ảnh."""
-        gap = Gtk.Settings.get_default().props.gtk_double_click_time / 1000
-        return time.monotonic() - self._changed_at > gap
+        """False ngay sau khi sang nhóm mới: lỡ bấm đúp thì không xóa nhầm ảnh của nhóm sau."""
+        return time.monotonic() - self._changed_at > _DOUBLE_CLICK
 
     def _on_mark_button(self, _button):
-        if not any(tile.marked for tile in self._tiles):
-            self.mark_rest()
-        elif self._settled():
+        if any(tile.marked for tile in self._tiles):
             self.delete_marked()
+        else:
+            self.mark_rest()
 
     def mark_rest(self):
         """Đánh dấu xóa mọi ảnh trừ ảnh đầu tiên."""
         for tile in self._tiles[1:]:
             tile.marked = True
-        self._changed_at = time.monotonic()
 
     def clear_marks(self):
         for tile in self._tiles:
