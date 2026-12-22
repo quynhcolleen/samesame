@@ -1,0 +1,102 @@
+* {
+  font-family: Arial, "Liberation Sans", Arimo, sans-serif;
+}
+
+.photo {
+  background: alpha(currentColor, 0.06);
+  border-radius: 12px;
+}
+
+.photo picture {
+  border-radius: 12px;
+}
+
+.filename {
+  font-size: 1.1em;
+  font-weight: bold;
+}
+
+.facts {
+  font-feature-settings: "tnum";
+}
+
+.better {
+  font-weight: bold;
+}
+
+.tile {
+  padding: 8px;
+  border-radius: 16px;
+  font-weight: normal;
+}
+
+.tile-name {
+  font-weight: bold;
+}
+
+.tile:checked {
+  background: alpha(@destructive_bg_color, 0.18);
+  box-shadow: inset 0 0 0 2px @destructive_bg_color;
+}
+
+.tile:checked picture {
+  opacity: 0.45;
+}
+
+.badge,
+.note {
+  margin: 8px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+.note {
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+}
+
+.badge {
+  background: @destructive_bg_color;
+  color: @destructive_fg_color;
+}
+
+.actions button {
+  min-height: 40px;
+  padding: 2px 10px;
+}
+
+.grid {
+  min-width: 200px;
+  margin: 0 -8px;
+}
+
+.drop-target:drop(active) {
+  background: alpha(@accent_bg_color, 0.12);
+  box-shadow: inset 0 0 0 3px @accent_bg_color;
+}
+
+/* Nằm trong hàng riêng dưới các nút. */
+.inline-toasts toast {
+  margin: 0;
+}
+
+/* Top bar chỉ có tiêu đề nên cho nó thoáng. */
+headerbar > windowhandle > box {
+  padding: 20px 24px;
+}
+
+headerbar .title {
+  margin-bottom: 6px;
+}
+
+/* Dưới cỡ chữ thường, Arial vẽ mất dấu sắc trong "Giống". */
+headerbar .subtitle {
+  font-size: 1em;
+}
+
+/* Cùng lề với nút "Đổi thư mục". */
+menubutton > button {
+  padding-left: 17px;
+  padding-right: 14px;
+}

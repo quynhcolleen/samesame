@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 128">
+  <rect x="8.5" y="8.5" width="111" height="111" rx="26" fill="#fff" stroke="#000" stroke-opacity=".12"/>
+  <g transform="translate(64 64) scale(.062) translate(-1000.5 -999)">
+    <path id="half" d="M1549.7 501L1149.8 497.9C1108.1 495.9 1046.9 504.1 997.5 517.1C908 542.4 849.9 621.1 850.4 711.5C852.4 735.3 863.9 783 893.8 811.6C1019.2 950.4 1371.1 1242.1 1402.2 1393.5Z"/>
+    <use href="#half" xlink:href="#half" transform="rotate(180 1000.5 999)"/>
+  </g>
+</svg>
