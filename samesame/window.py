@@ -128,7 +128,10 @@ class Window(Adw.ApplicationWindow):
             orientation=Gtk.Orientation.VERTICAL, width_request=280,
             margin_top=12, margin_bottom=12, margin_start=12, margin_end=12,
         )
-        for child in (self.threshold, ends, help_text):
+        # Chỉ hiện khi không tìm thấy gì, để kéo xong là bấm được ngay tại chỗ.
+        self.popover_retry_button = Gtk.Button(label="Thử lại", margin_top=12, visible=False)
+        self.popover_retry_button.connect("clicked", lambda *_: self.retry())
+        for child in (self.threshold, ends, help_text, self.popover_retry_button):
             box.append(child)
         return Gtk.Popover(child=box)
 
@@ -158,7 +161,13 @@ class Window(Adw.ApplicationWindow):
         self.done_back_button = Gtk.Button(label="Quay lại", css_classes=["pill"])
         self.done_back_button.connect("clicked", lambda *_: self.back())
         done_actions = Gtk.Box(spacing=12, homogeneous=True, halign=Gtk.Align.CENTER)
+        self.retry_button = Gtk.Button(
+            label="Thử lại", css_classes=["pill"],
+            tooltip_text="Quét lại thư mục này với Mức giống hiện tại",
+        )
+        self.retry_button.connect("clicked", lambda *_: self.retry())
         done_actions.append(self.done_back_button)
+        done_actions.append(self.retry_button)
         done_actions.append(again)
         self.done_status.set_child(done_actions)
 
@@ -279,6 +288,10 @@ class Window(Adw.ApplicationWindow):
             daemon=True,
         ).start()
 
+    def retry(self):
+        self.threshold_button.popdown()
+        self.open_folder(self.root)
+
     def _scan(self, root, recursive, cancel, generation):
         def progress(*args):
             GLib.idle_add(self._on_progress, generation, *args)
@@ -343,6 +356,9 @@ class Window(Adw.ApplicationWindow):
             self._shown, self._wanted = None, frozenset()
             self._show_done()
         self.hint.set_visible(bool(self._tiles))
+        nothing_found = not s.total
+        self.retry_button.set_visible(nothing_found)
+        self.popover_retry_button.set_visible(nothing_found)
         self._update_buttons()
 
     def _missing(self, images):
@@ -428,7 +444,11 @@ class Window(Adw.ApplicationWindow):
             self.done_status.set_icon_name("image-x-generic-symbolic")
             if s.images:
                 self.done_status.set_title("Không tìm thấy ảnh giống nhau")
-                text = f"Đã so {count(len(s.images))} ảnh. Kéo Mức giống về phía Na ná để tìm thêm."
+                level = int(s.threshold)
+                text = f"Đã so {count(len(s.images))} ảnh ở mức giống từ {level}%.\n" + (
+                    "Đây đã là mức Na ná nhất." if level <= matcher.LOOSEST
+                    else "Kéo Mức giống về phía Na ná rồi thử lại."
+                )
             else:
                 self.done_status.set_title("Không có ảnh nào")
                 text = "Thư mục này không có ảnh nào đọc được."
